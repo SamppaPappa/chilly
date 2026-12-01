@@ -1,6 +1,6 @@
 [package]
 name = "chilly"
-version = "0.2.4"
+version = "0.2.5"
 description = "Twitch desktop client for Windows with live notifications, multistream, chat and auto-claim"
 authors = ["SamppaLandia"]
 license = "MIT"

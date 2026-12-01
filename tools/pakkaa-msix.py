@@ -149,7 +149,9 @@ def main() -> None:
         sys.exit(f"Puuttuu {EXE} – aja ensin cargo build --release tai npx tauri build.")
 
     ver = json.load(open(os.path.join(ROOT, "src-tauri", "tauri.conf.json"), encoding="utf-8"))["version"]
-    msix_ver = f"{ver}.{args.revision}"
+    if args.revision != 0:
+        sys.exit("Microsoft Store vaatii, että 4. versionumero on aina 0 (korota versio tauri.conf.jsonissa, esim. 0.2.5 -> 0.2.5.0).")
+    msix_ver = f"{ver}.0"
 
     cfg = json.load(open(os.path.join(MSIX_DIR, "config.json"), encoding="utf-8"))
     local_cfg = os.path.join(MSIX_DIR, "store.local.json")

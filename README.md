@@ -2,7 +2,8 @@
 
 **Chilly** is a free, open-source Twitch desktop client for Windows built with [Tauri 2](https://v2.tauri.app/) and Rust (with a plain HTML/CSS/JS frontend, no bundler required).
 
-- **Website & Downloads:** https://samppalandia.wtf/chilly/
+- **Microsoft Store (recommended):** https://apps.microsoft.com/detail/9PJHGRR06DK7
+- **Website & Direct Downloads:** https://samppalandia.wtf/chilly/
 - **Privacy Policy:** [PRIVACY.md](PRIVACY.md)
 - **License:** [MIT](LICENSE)
 
@@ -35,13 +36,11 @@ npx tauri build
 
 Chilly communicates only with Twitch (`id.twitch.tv`, `api.twitch.tv`, `twitch.tv`), FrankerFaceZ CDN (for chat emotes), and `https://samppalandia.wtf/chilly/latest.json` (for update checks). No telemetry, analytics, or user credentials are ever sent to the author or any third party. See [PRIVACY.md](PRIVACY.md) for full details.
 
-## Code Signing Policy
+## Code Signing & Distribution
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-- **Committers & Reviewers:** Repository maintainers ([SamppaPappa](https://github.com/SamppaPappa))
-- **Approvers:** Repository owners ([SamppaPappa](https://github.com/SamppaPappa))
-- **Build & Release Process:** Official Windows release binaries are built reproducibly from this repository via GitHub Actions (`.github/workflows/julkaisu.yml`).
+- **Microsoft Store (recommended):** Official MSIX releases on [Microsoft Store](https://apps.microsoft.com/detail/9PJHGRR06DK7) are certified and signed by Microsoft.
+- **Direct Installer:** Built from this repository via GitHub Actions (`.github/workflows/julkaisu.yml`).
+- **Maintainer:** [SamppaPappa](https://github.com/SamppaPappa)
 - **Privacy Policy:** This application does not transfer user data to any developer-controlled servers; see [PRIVACY.md](PRIVACY.md) for details on Twitch and FrankerFaceZ connections.
 
 ## Third-party components
