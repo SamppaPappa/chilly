@@ -10,6 +10,8 @@ let filter = "all";
 let openMenu = null;                 // kanava, jonka ⋯-valikko on auki
 let settingsOpen = false;
 let splashActive = false;
+let storeMigrateOpen = false;
+let storePromptShown = false;
 let lastCover = false;
 let lastStatus = "";
 let lastSide = null;
@@ -78,11 +80,22 @@ async function refresh() {
 // streamin ja chatin välistä sekä peittävät multistreamin chat-välilehdet.
 let lastActive = null;
 function syncCover() {
-  const on = !!(splashActive || settingsOpen || D.open || pickerOpen);
+  const on = !!(splashActive || settingsOpen || D.open || pickerOpen || storeMigrateOpen);
   if (on !== lastCover) {
     lastCover = on;
     invoke("viewer_cover", { on }).catch(() => {});
   }
+}
+function openStoreMigrate() {
+  storeMigrateOpen = true;
+  $("storeMigrate").classList.remove("hidden");
+  syncCover();
+}
+function closeStoreMigrate() {
+  if (!storeMigrateOpen) return;
+  storeMigrateOpen = false;
+  $("storeMigrate").classList.add("hidden");
+  syncCover();
 }
 function closeOverlays() {
   closeDiscover();
@@ -111,6 +124,7 @@ async function refreshViewer() {
 function render() {
   if (!S) return;
   if (setLang(S.lang)) { chanRendered = ""; renderTabs(); if (pickerOpen) renderPicker(); if (D.open) runDiscover(); }
+  if (!S.isStore && !storePromptShown) { storePromptShown = true; openStoreMigrate(); }
   const loggedIn = !!S.user;
   $("login").classList.toggle("hidden", loggedIn);
   $("app").classList.toggle("hidden", !loggedIn);
@@ -161,6 +175,7 @@ function render() {
   $("unlimitedTabs").checked = !!S.unlimitedTabs;
   $("aboutVer").textContent = "Chilly " + (S.version || "") + (S.isStore ? " (Store)" : "");
   $("autostart").checked = S.autostart;
+  $("storeMigrateRow").classList.toggle("hidden", !!S.isStore);
   if (S.isStore) {
     $("btnCheckUpd").classList.add("hidden");
     $("btnInstallUpd").classList.add("hidden");
@@ -1329,9 +1344,24 @@ document.querySelectorAll(".snav button").forEach((b) => b.onclick = () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (pickerOpen) closePicker(); else if (settingsOpen) closeSettings(); else if (D.open) closeDiscover();
+  if (storeMigrateOpen) closeStoreMigrate(); else if (pickerOpen) closePicker(); else if (settingsOpen) closeSettings(); else if (D.open) closeDiscover();
   else if (clipOpen) closeClipBar(); else if (msOpen) closeMs(); else if (barOpen) closeBars();
 });
+$("btnOpenStoreMigrate").onclick = () => { closeSettings(); openStoreMigrate(); };
+$("btnStoreLater").onclick = closeStoreMigrate;
+$("btnCloseStoreMigrate").onclick = closeStoreMigrate;
+$("btnStoreGo").onclick = async () => {
+  const b = $("btnStoreGo");
+  b.disabled = true;
+  b.querySelector("span").textContent = t("store.going");
+  try {
+    await invoke("migrate_to_store");
+  } catch (err) {
+    b.disabled = false;
+    b.querySelector("span").textContent = t("store.go");
+    toast(String(err));
+  }
+};
 $("btnCloseSettings").onclick = closeSettings;
 
 $("globalSound").onchange = (e) => chooseSound(e.target, (v) => invoke("set_settings", { sound: v }));

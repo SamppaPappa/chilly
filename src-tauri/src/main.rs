@@ -1086,6 +1086,43 @@ fn open_startup_settings() -> Result<(), String> {
     tauri_plugin_opener::open_url("ms-settings:startupapps", None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Siirtymä vanhasta .exe-asennuksesta Microsoft Store -versioon:
+/// sulkee striimit, poistaa vanhan autostartin, avaa Microsoft Storen Chillyn kohdalle
+/// ja käynnistää oman virallisen uninstall.exe /P -poisto-ohjelman (säilyttää AppData-asetukset).
+#[tauri::command]
+fn migrate_to_store(app: AppHandle, st: tauri::State<'_, St>) -> Result<(), String> {
+    if is_msix() {
+        return Ok(());
+    }
+    log::info("migrate_to_store requested");
+    st.save();
+    prepare_for_update(&app);
+    let _ = app.autolaunch().disable();
+
+    if tauri_plugin_opener::open_url("ms-windows-store://pdp/?productid=9PJHGRR06DK7", None::<&str>).is_err() {
+        let _ = tauri_plugin_opener::open_url("https://apps.microsoft.com/detail/9PJHGRR06DK7", None::<&str>);
+    }
+
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let uninst = dir.join("uninstall.exe");
+            if uninst.exists() {
+                if let Err(e) = std::process::Command::new(&uninst).arg("/P").spawn() {
+                    log::err(format!("migrate_to_store: uninstall.exe failed: {e}"));
+                    return Err(e.to_string());
+                }
+                log::info("migrate_to_store: spawned uninstall.exe /P");
+                let app2 = app.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(200));
+                    app2.exit(0);
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 async fn check_update(app: AppHandle) -> Result<update::UpdInfo, String> {
     update::check(&app).await
@@ -1919,6 +1956,7 @@ fn main() {
             open_website,
             open_log_dir,
             open_startup_settings,
+            migrate_to_store,
             install_update,
             popup_layout,
             refresh_now,

@@ -270,6 +270,8 @@
                 <div class="it"><div class="l"><b data-t="view.autostart"></b><span id="autostartSub" data-t="view.autostartSub"></span></div>
                   <label class="switch" id="autostartWrap"><input type="checkbox" id="autostart"><span></span></label>
                   <button id="btnStartupSettings" class="btn ghost sm hidden" data-t="view.autostartStoreBtn"></button></div>
+                <div class="it" id="storeMigrateRow"><div class="l"><b data-t="store.rowTitle"></b><span data-t="store.rowSub"></span></div>
+                  <button id="btnOpenStoreMigrate" class="btn primary sm" data-t="store.rowBtn"></button></div>
                 <div class="it"><div class="l"><b data-t="upd.title"></b><span id="updStatus" data-t="upd.sub"></span></div>
                   <button id="btnCheckUpd" class="btn ghost sm" data-t="upd.check"></button>
                   <button id="btnInstallUpd" class="btn primary sm hidden" data-t="upd.install"></button></div>
@@ -405,6 +407,32 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Microsoft Store -siirtymäikkuna (näkyy vain vanhassa .exe-versiossa) -->
+  <div id="storeMigrate" class="overlay store-overlay hidden">
+    <div class="modal store-modal">
+      <div class="modal-h">
+        <span class="store-kicker" data-t="store.kicker"></span>
+        <button id="btnCloseStoreMigrate" class="ibtn" data-tt="close"><i data-i="x"></i></button>
+      </div>
+      <div class="store-body">
+        <div class="store-head">
+          <img src="logo.png" alt="">
+          <h2 data-t="store.title"></h2>
+        </div>
+        <p class="store-intro" data-t="store.intro"></p>
+        <ol class="store-steps">
+          <li data-th="store.s1"></li>
+          <li data-th="store.s2"></li>
+          <li data-th="store.s3"></li>
+        </ol>
+        <div class="store-acts">
+          <button id="btnStoreGo" class="btn primary"><i data-i="external-link" class="sm"></i><span data-t="store.go"></span></button>
+          <button id="btnStoreLater" class="btn ghost" data-t="store.later"></button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
